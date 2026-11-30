@@ -1,0 +1,7 @@
+numpy==2.5.5
+pandas==2.3.3
+scipy==1.18.1
+gemmi==0.7.5
+pyarrow==26.0.1
+tqdm==4.70.1
+duckdb==2.0.1

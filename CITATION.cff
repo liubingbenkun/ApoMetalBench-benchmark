@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite this work when using ApoMetalBench."
+title: "ApoMetalBench: Understanding and Bridging Structural-State Gaps in Protein Metal-Binding Site Prediction"
+authors:
+  - family-names: Liu
+    given-names: Bingkun
+  - family-names: Wang
+    given-names: Runming
+version: 1.0.0
+repository-code: "https://github.com/liubingbenkun/ApoMetalBench-benchmark"
+date-released: 2026-12-01
