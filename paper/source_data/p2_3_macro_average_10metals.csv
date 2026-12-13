@@ -1,0 +1,4 @@
+model,n_metals,macro_holo,macro_apo,macro_afdb,macro_dApo,dApo_lo,dApo_hi,macro_dAF,dAF_lo,dAF_hi
+AllMetal3D,10,65.21,35.28,34.06,-29.93,-35.72,-24.15,-31.15,-37.07,-25.34
+BiteNet-I,10,71.59,59.19,63.04,-12.41,-16.56,-8.69,-8.55,-12.22,-5.19
+BioMetAll,10,44.28,40.8,39.37,-3.48,-9.82,0.87,-4.91,-10.62,-0.41

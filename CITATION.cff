@@ -1,11 +1,23 @@
 cff-version: 1.2.0
-message: "Please cite this work when using ApoMetalBench."
-title: "ApoMetalBench: Understanding and Bridging Structural-State Gaps in Protein Metal-Binding Site Prediction"
+message: "If you use ApoMetalBench or StateBridge, please cite our AAAI-27 paper."
+title: "ApoMetalBench: Diagnosing and Mitigating Structural-State Gaps in Protein Metal-Binding Site Prediction"
 authors:
   - family-names: Liu
     given-names: Bingkun
+    affiliation: "Institute of Biopharmaceutical and Health Engineering, Shenzhen International Graduate School, Tsinghua University"
   - family-names: Wang
     given-names: Runming
-version: 1.0.0
+    affiliation: "Institute of Biopharmaceutical and Health Engineering, Shenzhen International Graduate School, Tsinghua University"
+version: 1.1.0
 repository-code: "https://github.com/liubingbenkun/ApoMetalBench-benchmark"
-date-released: 2026-12-01
+date-released: 2026-12-14
+preferred-citation:
+  type: conference-paper
+  title: "ApoMetalBench: Diagnosing and Mitigating Structural-State Gaps in Protein Metal-Binding Site Prediction"
+  authors:
+    - family-names: Liu
+      given-names: Bingkun
+    - family-names: Wang
+      given-names: Runming
+  collection-title: "Proceedings of the AAAI Conference on Artificial Intelligence (AAAI-27)"
+  year: 2027
