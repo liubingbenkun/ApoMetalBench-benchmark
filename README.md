@@ -1,6 +1,6 @@
 # ApoMetalBench
 
-**ApoMetalBench: Diagnosing and Mitigating Structural-State Gaps in Protein Metal-Binding Site Prediction** *(Accepted at AAAI-27)*
+**ApoMetalBench: Understanding and Mitigating Structural-State Gaps in Protein Metal-Binding Site Prediction** *(Accepted at AAAI-27)*
 
 Bingkun Liu<sup>1</sup> and Runming Wang<sup>1*</sup>  
 <sup>1</sup>Institute of Biopharmaceutical and Health Engineering, Shenzhen International Graduate School, Tsinghua University, Shenzhen, China  
@@ -104,7 +104,7 @@ This script exercises the exact 3.0 Å donor-atom convex-hull distance, residue-
 
 ```bibtex
 @inproceedings{liu2027apometalbench,
-  title     = {ApoMetalBench: Diagnosing and Mitigating Structural-State Gaps in Protein Metal-Binding Site Prediction},
+  title     = {ApoMetalBench: Understanding and Mitigating Structural-State Gaps in Protein Metal-Binding Site Prediction},
   author    = {Liu, Bingkun and Wang, Runming},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI-27)},
   year      = {2027}
