@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Generate publication-grade AAAI-27 Camera-Ready Figures 3, 4, and 5.
+"""Nature-editorial redesign (v3) of Figures 3, 4, and 5 for user visual review.
 
-Styling rules:
-- Unified genuine Arial TrueType font (pdf.fonttype=42, zero Type 3 fonts).
-- Closed 4-sided axes frames on all coordinate panels (no open axes).
-- Lively, high-contrast, colorblind-friendly scientific palette with clear visual hierarchy.
-- Pixel-verified layout with zero text overlap and tight external cropping.
+Design principles (matching Nature statistical graphics & Fig 3b):
+- Hairline precision: thin spines (0.70pt), thin bar outlines (0.45pt #2B303A),
+  delicate curves (1.20pt), petite markers (3.6pt), subtle 0.70pt whiskers.
+- Replace messy overlapping T-bars in Fig 3c with translucent 95% CI ribbons.
+- Replace narrow lollipop dots & bordered balls in Fig 4 with clean Nature
+  diverging bars (4a, 4b) and nested proportion bars (4c) — unified with Fig 3b.
+- Sleek frameless Nature stacked bars in Fig 5a (hairline dividers, light numerals)
+  and refined delicate curves in Fig 5b/c (no oversized markers or bulky arrows).
+- Anchored to the user's Nature diverging swatch (#2878B5, #9AC9DB, #F8AC8C, #C82423)
+  plus muted sage-teal (#43978D) for BioMetAll.
 """
 from __future__ import annotations
 
@@ -25,12 +30,15 @@ FONT_DIR = BUILD_DIR / "fonts"
 ANA_DIR = BUILD_DIR / "analysis"
 DATA_DIR = ROOT / "data/analysis/aaai27_final"
 E3_SCATTER = ROOT / "data/analysis/v3_donor_hull_3A/paper_refresh_20260911/figure3_source.csv"
-OUT_DIR = BUILD_DIR / "figures"
+OUT_DIR = BUILD_DIR / "figures_v3_preview"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-# Register genuine Windows Arial TrueType fonts on Linux
 for ttf in sorted(FONT_DIR.glob("*.ttf")):
     font_manager.fontManager.addfont(str(ttf))
+
+INK = "#222933"
+MUTED = "#5A6675"
+GRID = "#E5EAEF"
 
 plt.rcParams.update({
     "pdf.fonttype": 42,
@@ -41,48 +49,50 @@ plt.rcParams.update({
     "mathtext.rm": "Arial",
     "mathtext.it": "Arial:italic",
     "mathtext.bf": "Arial:bold",
-    "axes.spines.top": True,
-    "axes.spines.right": True,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
     "axes.spines.bottom": True,
     "axes.spines.left": True,
-    "axes.linewidth": 0.80,
-    "axes.edgecolor": "#2D3748",
-    "xtick.color": "#1E293B",
-    "ytick.color": "#1E293B",
-    "text.color": "#111827",
+    "axes.linewidth": 0.70,
+    "axes.edgecolor": INK,
+    "xtick.color": INK,
+    "ytick.color": INK,
+    "text.color": INK,
     "xtick.direction": "out",
     "ytick.direction": "out",
-    "xtick.major.width": 0.75,
-    "ytick.major.width": 0.75,
-    "xtick.major.size": 3.2,
-    "ytick.major.size": 3.2,
+    "xtick.major.width": 0.65,
+    "ytick.major.width": 0.65,
+    "xtick.major.size": 2.8,
+    "ytick.major.size": 2.8,
     "xtick.labelsize": 7.8,
     "ytick.labelsize": 7.8,
     "axes.labelsize": 8.4,
-    "axes.titlesize": 8.8,
-    "legend.fontsize": 7.2,
+    "axes.titlesize": 9.0,
+    "legend.fontsize": 7.3,
     "axes.unicode_minus": True,
 })
 
-# Vibrant, refined, colorblind-safe scientific palette
-C_NAVY   = "#1B4F72"
-C_BLUE   = "#2B7BBA"
-C_TEAL   = "#169873"
-C_ORANGE = "#D95F02"
-C_GOLD   = "#E6AB02"
-C_PURPLE = "#7570B3"
-C_RED    = "#C0392B"
-C_SLATE  = "#5A6B7C"
-C_GRAY   = "#94A3B8"
-C_BAND   = "#F3F6FA"
-C_GRID   = "#CBD5E1"
+# User's Nature swatch + harmonious sage companion
+N_BLUE   = "#2878B5"
+N_SKY    = "#9AC9DB"
+N_PEACH  = "#F8AC8C"
+N_CORAL  = "#E67F5C"
+N_RED    = "#C82423"
+N_ROSE   = "#FF8884"
+N_SAGE   = "#43978D"
+N_LAV    = "#8A7FB0"
+N_GRAY   = "#B8C2CC"
 
 
-def style_closed_box(ax: plt.Axes):
-    for sp in ax.spines.values():
-        sp.set_visible(True)
-        sp.set_linewidth(0.80)
-        sp.set_edgecolor("#2D3748")
+def style_axes(ax: plt.Axes, left: bool = True, bottom: bool = True):
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_visible(left)
+    ax.spines["bottom"].set_visible(bottom)
+    for sp_name in ("left", "bottom"):
+        if ax.spines[sp_name].get_visible():
+            ax.spines[sp_name].set_linewidth(0.70)
+            ax.spines[sp_name].set_edgecolor(INK)
 
 
 def save_fig(fig: plt.Figure, stem: str):
@@ -95,54 +105,52 @@ def save_fig(fig: plt.Figure, stem: str):
 
 
 # =============================================================================
-# FIGURE 3: Local Geometry & Retention of Holo Hits (polished + Arial + closed box)
+# FIGURE 3: Nature-grade Retention (CI ribbons in 3c -> zero messy overlapping bars!)
 # =============================================================================
 def make_fig3():
     sc_df = pd.read_csv(E3_SCATTER, keep_default_na=False)
     cls_df = pd.read_csv(DATA_DIR / "conf_class_performance_top_n_plus_4.csv", keep_default_na=False)
     q_df = pd.read_csv(DATA_DIR / "rmsd_quartile_retention_top_n_plus_4.csv", keep_default_na=False)
 
-    fig = plt.figure(figsize=(7.65, 2.75))
-    # Explicit pixel-exact panel axes for balanced alignment & breathing room
-    axA = fig.add_axes([0.062, 0.20, 0.255, 0.65])
-    axB = fig.add_axes([0.415, 0.20, 0.230, 0.65])
-    axC = fig.add_axes([0.725, 0.20, 0.262, 0.65])
+    fig = plt.figure(figsize=(7.05, 2.88))
+    axA = fig.add_axes([0.072, 0.19, 0.254, 0.65])
+    axB = fig.add_axes([0.422, 0.19, 0.228, 0.65])
+    axC = fig.add_axes([0.728, 0.19, 0.260, 0.65])
 
-    # --- Panel a: AF conformational landscape (n = 2,333) ---
+    # --- Panel a: AF conformational landscape ---
     tau = 1.16629
     class_styles = [
-        ("near_common_reference",          "Sim.: near (61.0%)",      "#9AA5B1", 8,  0.42),
-        ("deviates_from_common_reference", "Sim.: dev. (7.2%)",       C_PURPLE,  13, 0.80),
-        ("holo_like",                      "Sep.: holo-like (19.7%)", C_BLUE,    12, 0.72),
-        ("apo_like",                       "Sep.: apo-like (10.5%)",  C_ORANGE,  13, 0.82),
-        ("neither",                        "Sep.: neither (1.6%)",    C_RED,     18, 0.90),
+        ("near_common_reference",          "Sim.: near (61.0%)",      N_GRAY,  7.5, 0.42),
+        ("deviates_from_common_reference", "Sim.: dev. (7.2%)",       N_LAV,   11,  0.76),
+        ("holo_like",                      "Sep.: holo-like (19.7%)", N_BLUE,  11,  0.74),
+        ("apo_like",                       "Sep.: apo-like (10.5%)",  N_CORAL, 12,  0.80),
+        ("neither",                        "Sep.: neither (1.6%)",    N_RED,   16,  0.88),
     ]
     for key, label, col, sz, al in class_styles:
         sub = sc_df[sc_df["af_state_class"] == key]
         x_sc = pd.to_numeric(sub["all_atom_rmsd_apo_holo_A"], errors="coerce")
         y_sc = pd.to_numeric(sub["af_nearest_experimental_A"], errors="coerce")
-        axA.scatter(x_sc, y_sc,
-                    s=sz, c=col, alpha=al, linewidths=0, label=label, rasterized=True, zorder=3)
+        axA.scatter(x_sc, y_sc, s=sz, c=col, alpha=al, linewidths=0, label=label, rasterized=True, zorder=3)
 
     axA.set_xscale("log")
     axA.set_yscale("log")
     axA.set_xlim(0.05, 16)
     axA.set_ylim(0.08, 16)
-    axA.axvline(tau, color="#1F2937", linestyle="--", linewidth=0.95, zorder=4)
-    axA.plot([0.05, tau], [tau, tau], color="#1F2937", linestyle=":", linewidth=0.90, zorder=4)
-    axA.plot([tau, 16], [tau, 16], color="#475569", linestyle=":", linewidth=0.90, zorder=4)
-    axA.text(tau * 1.18, 0.102, "τ = 1.17 Å", fontsize=7.5, fontweight="bold", color="#1F2937",
-             bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.82), zorder=5)
+    axA.axvline(tau, color=INK, linestyle="--", linewidth=0.75, zorder=4)
+    axA.plot([0.05, tau], [tau, tau], color=INK, linestyle=":", linewidth=0.75, zorder=4)
+    axA.plot([tau, 16], [tau, 16], color=MUTED, linestyle=":", linewidth=0.75, zorder=4)
+    axA.text(tau * 1.18, 0.102, "τ = 1.17 Å", fontsize=7.4, fontweight="bold", color=INK,
+             bbox=dict(boxstyle="square,pad=0.10", facecolor="white", edgecolor="none", alpha=0.82), zorder=5)
     axA.set_xlabel("Apo–holo RMSD $d_{\\mathrm{HA}}$ (Å)", labelpad=4)
     axA.set_ylabel("AF to nearest exp. (Å)", labelpad=3)
-    axA.set_title("a  AF conformational landscape", loc="left", fontsize=8.8, fontweight="bold", pad=20)
-    axA.legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.92,
-               edgecolor="#CBD5E1", fontsize=6.4, markerscale=1.35, handletextpad=0.25,
-               borderpad=0.32, labelspacing=0.25)
-    axA.grid(True, which="major", linestyle="-", linewidth=0.45, color=C_GRID, alpha=0.55, zorder=1)
-    style_closed_box(axA)
+    axA.set_title("a  AF conformational landscape", loc="left", fontsize=9.0, fontweight="bold", pad=18)
+    axA.legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.90,
+               edgecolor="#D8DFE6", fontsize=6.4, markerscale=1.35, handletextpad=0.25,
+               borderpad=0.30, labelspacing=0.24)
+    axA.grid(True, which="major", linestyle="-", linewidth=0.40, color=GRID, zorder=1)
+    style_axes(axA, left=True, bottom=True)
 
-    # --- Panel b: Separated-site AF retention ---
+    # --- Panel b: Separated-site AF retention (benchmark Nature bar aesthetic!) ---
     items = [
         ("multimetal", "BiteNet-I",  "BiteNet-I\n(MM)"),
         ("multimetal", "AllMetal3D", "AllMetal3D\n(MM)"),
@@ -151,7 +159,7 @@ def make_fig3():
         ("zinc",       "MOM2",       "MOM2\n(Zn)"),
     ]
     y_pos = np.arange(len(items))
-    bar_h = 0.36
+    bar_h = 0.35
     holo_vals, holo_lo, holo_hi = [], [], []
     apo_vals, apo_lo, apo_hi = [], [], []
     for pan, mod, _ in items:
@@ -162,74 +170,73 @@ def make_fig3():
         holo_vals.append(hv); holo_lo.append(hv - hlo); holo_hi.append(hhi - hv)
         apo_vals.append(av);  apo_lo.append(av - alo);  apo_hi.append(ahi - av)
 
-    # Subtle separator between MM and Zn
-    axB.axhline(2.5, color="#94A3B8", linestyle="--", linewidth=0.75, zorder=1)
-    axB.barh(y_pos - bar_h / 2, holo_vals, height=bar_h, color=C_BLUE, edgecolor="white", linewidth=0.5,
+    axB.axhline(2.5, color="#B8C2CC", linestyle="--", linewidth=0.65, zorder=1)
+    axB.barh(y_pos - bar_h / 2, holo_vals, height=bar_h, color=N_BLUE, edgecolor=INK, linewidth=0.45,
              label="AF holo-like", xerr=[holo_lo, holo_hi],
-             error_kw=dict(ecolor="#1F2937", lw=0.80, capsize=1.8), zorder=3)
-    axB.barh(y_pos + bar_h / 2, apo_vals, height=bar_h, color=C_ORANGE, edgecolor="white", linewidth=0.5,
+             error_kw=dict(ecolor=INK, lw=0.70, capsize=1.6, capthick=0.65), zorder=3)
+    axB.barh(y_pos + bar_h / 2, apo_vals, height=bar_h, color=N_PEACH, edgecolor=INK, linewidth=0.45,
              label="AF apo-like", xerr=[apo_lo, apo_hi],
-             error_kw=dict(ecolor="#1F2937", lw=0.80, capsize=1.8), zorder=3)
+             error_kw=dict(ecolor=INK, lw=0.70, capsize=1.6, capthick=0.65), zorder=3)
     axB.set_yticks(y_pos)
-    axB.set_yticklabels([x[2] for x in items], fontsize=7.4, linespacing=1.05)
+    axB.set_yticklabels([x[2] for x in items], fontsize=7.6, linespacing=1.05)
     axB.invert_yaxis()
     axB.set_xlim(0, 108)
     axB.set_xticks([0, 25, 50, 75, 100])
     axB.set_xlabel("AF retention | holo hit (%)", labelpad=4)
-    axB.set_title("b  Separated-site retention", loc="left", fontsize=8.8, fontweight="bold", pad=20)
-    axB.legend(loc="lower center", bbox_to_anchor=(0.50, 1.012), ncol=2, frameon=False,
-               fontsize=7.0, handlelength=1.0, columnspacing=0.8, handletextpad=0.35)
-    axB.grid(axis="x", linestyle="-", linewidth=0.45, color=C_GRID, alpha=0.55, zorder=1)
-    style_closed_box(axB)
+    axB.set_title("b  Separated-site retention", loc="left", fontsize=9.0, fontweight="bold", pad=18)
+    axB.legend(loc="lower center", bbox_to_anchor=(0.48, 1.015), ncol=2, frameon=False,
+               fontsize=7.2, handlelength=1.05, columnspacing=0.85, handletextpad=0.35)
+    axB.grid(axis="x", linestyle="-", linewidth=0.40, color=GRID, zorder=1)
+    style_axes(axB, left=True, bottom=True)
 
-    # --- Panel c: Multi-metal RMSD quartile retention (n = 2,210) ---
+    # --- Panel c: Smooth Nature 95% CI ribbons + fine lines & petite markers (NO tangled T-bars!) ---
     mm_q = q_df[q_df["panel"] == "multimetal"]
     m_styles = [
-        ("BiteNet-I",  C_NAVY,   "o"),
-        ("BioMetAll",  C_TEAL,   "s"),
-        ("AllMetal3D", C_ORANGE, "^"),
+        ("BiteNet-I",  N_BLUE, "o"),
+        ("BioMetAll",  N_SAGE, "s"),
+        ("AllMetal3D", N_RED,  "^"),
     ]
     xs = np.arange(1, 5)
     for mod, col, mk in m_styles:
-        for st, ls, mfc in [("apo", "-", col), ("afdb", "--", "white")]:
+        for st, ls, mfc, alph_band in [("apo", "-", col, 0.14), ("afdb", "--", "white", 0.08)]:
             sub = mm_q[(mm_q["model_id"] == mod) & (mm_q["target_state"] == st)].set_index("quartile").loc[["Q1", "Q2", "Q3", "Q4"]]
             yv = sub["retention_pct"].astype(float).to_numpy()
-            elo = yv - sub["ret_ci_lo"].astype(float).to_numpy()
-            ehi = sub["ret_ci_hi"].astype(float).to_numpy() - yv
-            offset = -0.055 if st == "apo" else 0.055
+            ylo = sub["ret_ci_lo"].astype(float).to_numpy()
+            yhi = sub["ret_ci_hi"].astype(float).to_numpy()
+            axC.fill_between(xs, ylo, yhi, color=col, alpha=alph_band, linewidth=0, zorder=2)
             lbl = mod if st == "apo" else None
-            axC.errorbar(xs + offset, yv, yerr=[elo, ehi], color=col, linestyle=ls, marker=mk,
-                         markersize=4.6, markerfacecolor=mfc, markeredgewidth=1.05, linewidth=1.35,
-                         capsize=2.0, elinewidth=0.80, label=lbl, zorder=4 if st == "apo" else 3)
+            axC.plot(xs, yv, color=col, linestyle=ls, marker=mk, markersize=3.8,
+                     markerfacecolor=mfc, markeredgecolor=col, markeredgewidth=0.95,
+                     linewidth=1.25, label=lbl, zorder=4 if st == "apo" else 3)
 
     apo_meds = mm_q[(mm_q["model_id"] == "BiteNet-I") & (mm_q["target_state"] == "apo")].set_index("quartile").loc[["Q1", "Q2", "Q3", "Q4"], "rmsd_median"].astype(float).to_numpy()
     af_meds  = mm_q[(mm_q["model_id"] == "BiteNet-I") & (mm_q["target_state"] == "afdb")].set_index("quartile").loc[["Q1", "Q2", "Q3", "Q4"], "rmsd_median"].astype(float).to_numpy()
     xlabels = [f"Q{i+1}\n{apo_meds[i]:.2f}\n({af_meds[i]:.2f})" for i in range(4)]
     axC.set_xticks(xs)
-    axC.set_xticklabels(xlabels, fontsize=6.9, linespacing=1.08)
-    axC.set_xlim(0.65, 4.35)
-    axC.set_ylim(10, 96)
+    axC.set_xticklabels(xlabels, fontsize=7.1, linespacing=1.08)
+    axC.set_xlim(0.75, 4.25)
+    axC.set_ylim(12, 96)
     axC.set_yticks([20, 40, 60, 80])
     axC.set_xlabel("Quartile: med. Apo (AF) Å", labelpad=3)
     axC.set_ylabel("Retention | holo hit (%)", labelpad=3)
-    axC.set_title("c  Retention vs. local RMSD", loc="left", fontsize=8.8, fontweight="bold", pad=20)
+    axC.set_title("c  Retention vs. local RMSD", loc="left", fontsize=9.0, fontweight="bold", pad=18)
 
     handles, _ = axC.get_legend_handles_labels()
     handles.extend([
-        Line2D([0], [0], color="#334155", linestyle="-",  marker="o", markersize=3.8, lw=1.15, label="Apo"),
-        Line2D([0], [0], color="#334155", linestyle="--", marker="o", mfc="white", markersize=3.8, lw=1.15, label="AF"),
+        Line2D([0], [0], color=INK, linestyle="-",  marker="o", markersize=3.4, lw=1.15, label="Apo"),
+        Line2D([0], [0], color=INK, linestyle="--", marker="o", mfc="white", markersize=3.4, lw=1.15, label="AF"),
     ])
     axC.legend(handles=handles, loc="lower left", ncol=2, frameon=True, facecolor="white",
-               framealpha=0.93, edgecolor="#CBD5E1", fontsize=6.4, columnspacing=0.65,
-               handlelength=1.35, borderpad=0.32, labelspacing=0.25)
-    axC.grid(axis="y", linestyle="-", linewidth=0.45, color=C_GRID, alpha=0.55, zorder=1)
-    style_closed_box(axC)
+               framealpha=0.92, edgecolor="#D8DFE6", fontsize=6.5, columnspacing=0.65,
+               handlelength=1.35, borderpad=0.30, labelspacing=0.22)
+    axC.grid(axis="y", linestyle="-", linewidth=0.40, color=GRID, zorder=1)
+    style_axes(axC, left=True, bottom=True)
 
     save_fig(fig, "retention")
 
 
 # =============================================================================
-# FIGURE 4: Geometry & Retrieval (Metal reversal + Hard-O donor span + FASPR)
+# FIGURE 4: Nature Diverging Bars (4a, 4b) + Nested Proportion Bars (4c)
 # =============================================================================
 def make_fig4():
     est_df = pd.read_csv(ANA_DIR / "paired_estimates.csv", keep_default_na=False)
@@ -237,83 +244,80 @@ def make_fig4():
     faspr_df = pd.read_csv(ANA_DIR / "repacking.csv", keep_default_na=False)
     faspr = {(r["panel"], r["subset"], r["model"]): r for _, r in faspr_df.iterrows()}
 
-    fig = plt.figure(figsize=(7.65, 2.62))
-    axA = fig.add_axes([0.088, 0.19, 0.216, 0.61])
-    axB = fig.add_axes([0.416, 0.19, 0.216, 0.61])
-    axC = fig.add_axes([0.778, 0.19, 0.212, 0.61])
+    fig = plt.figure(figsize=(7.05, 2.52))
+    axA = fig.add_axes([0.095, 0.20, 0.225, 0.60])
+    axB = fig.add_axes([0.422, 0.20, 0.225, 0.60])
+    axC = fig.add_axes([0.778, 0.20, 0.214, 0.60])
 
-    # Shared helper for forest panels a and b
-    def draw_forest(ax, groups, xlim, xticks, panel_title):
+    # --- Panels a & b: Clean Nature diverging bars matching Fig 3b ---
+    def draw_diverging_bars(ax, groups, xlim, xticks, panel_title):
         ax.set_xlim(*xlim)
-        ax.set_ylim(-0.60, len(groups) - 0.40)
+        ax.set_ylim(-0.62, len(groups) - 0.38)
         ax.invert_yaxis()
-        ax.axvline(0.0, color="#475569", linestyle="--", linewidth=0.95, zorder=2)
-        ax.grid(axis="x", linestyle="-", linewidth=0.45, color=C_GRID, alpha=0.55, zorder=1)
+        ax.grid(axis="x", linestyle="-", linewidth=0.40, color=GRID, zorder=1)
+        ax.axhline(0.50, color="#D8DFE6", linestyle="--", linewidth=0.65, zorder=1)
+        ax.axvline(0.0, color=INK, linestyle="-", linewidth=0.75, zorder=4)
 
-        # Subtle alternating horizontal band for visual grouping
-        ax.axhspan(-0.55, 0.50, facecolor=C_BAND, edgecolor="none", zorder=0)
-        ax.axhline(0.50, color="#CBD5E1", linestyle="-", linewidth=0.65, zorder=1)
-
+        bar_h = 0.30
         model_cfg = [
-            ("AllMetal3D", -0.17, C_BLUE,   "o"),
-            ("BiteNet-I",  +0.17, C_ORANGE, "s"),
+            ("AllMetal3D", -0.175, N_BLUE),
+            ("BiteNet-I",  +0.175, N_PEACH),
         ]
+        span_w = xlim[1] - xlim[0]
         for k, (key, _) in enumerate(groups):
-            for mod, dy, col, mk in model_cfg:
+            for mod, dy, col in model_cfg:
                 r = est[f"{key} {mod}"]
                 v, lo, hi = float(r["estimate"]), float(r["lo95"]), float(r["hi95"])
                 y = k + dy
-                ax.errorbar(v, y, xerr=[[v - lo], [hi - v]], fmt=mk, color=col,
-                            markerfacecolor=col, markeredgecolor="white", markeredgewidth=0.55,
-                            markersize=5.6, elinewidth=1.45, capsize=2.8, capthick=1.1, zorder=4)
-                # Place value callout outward away from zero (zero collision with 0-line)
-                span_w = xlim[1] - xlim[0]
+                ax.barh(y, v, height=bar_h, color=col, edgecolor=INK, linewidth=0.45, zorder=3)
+                ax.errorbar(v, y, xerr=[[v - lo], [hi - v]], fmt="none", ecolor=INK,
+                            elinewidth=0.75, capsize=1.8, capthick=0.70, zorder=5)
+                # Subtle quiet numeric label outside whisker tip
                 if v < 0:
-                    tx = lo - 0.030 * span_w
+                    tx = lo - 0.025 * span_w
                     ha = "right"
                 else:
-                    tx = hi + 0.030 * span_w
+                    tx = hi + 0.025 * span_w
                     ha = "left"
                 txt_val = f"{v:+.1f}".replace("-", "−")
-                ax.text(tx, y, txt_val, va="center", ha=ha, fontsize=7.5, fontweight="bold",
-                        color=col, bbox=dict(boxstyle="square,pad=0.05", facecolor="white", edgecolor="none", alpha=0.82),
-                        zorder=5)
+                ax.text(tx, y, txt_val, va="center", ha=ha, fontsize=7.2, color=INK, zorder=5)
 
         ax.set_yticks(range(len(groups)))
-        ax.set_yticklabels([g[1] for g in groups], fontsize=7.5, fontweight="bold", linespacing=1.12)
+        ax.set_yticklabels([g[1] for g in groups], fontsize=7.7, linespacing=1.12)
+        ax.tick_params(axis="y", length=0, pad=5)
         ax.set_xticks(xticks)
         ax.set_xticklabels([str(t).replace("-", "−") for t in xticks])
         ax.set_xlabel("AF − apo recall (pp)", labelpad=4)
-        ax.set_title(panel_title, loc="left", fontsize=8.8, fontweight="bold", pad=20)
+        ax.set_title(panel_title, loc="left", fontsize=9.0, fontweight="bold", pad=20)
         ax.legend(
             handles=[
-                Line2D([0], [0], color=C_BLUE,   marker="o", markersize=5.0, lw=1.4, label="AllMetal3D"),
-                Line2D([0], [0], color=C_ORANGE, marker="s", markersize=4.6, lw=1.4, label="BiteNet-I"),
+                Patch(facecolor=N_BLUE,  edgecolor=INK, linewidth=0.45, label="AllMetal3D"),
+                Patch(facecolor=N_PEACH, edgecolor=INK, linewidth=0.45, label="BiteNet-I"),
             ],
-            loc="lower center", bbox_to_anchor=(0.50, 1.012), ncol=2, frameon=False,
-            fontsize=7.0, handlelength=1.2, columnspacing=0.9, handletextpad=0.35
+            loc="lower center", bbox_to_anchor=(0.48, 1.015), ncol=2, frameon=False,
+            fontsize=7.2, handlelength=1.05, columnspacing=0.85, handletextpad=0.35
         )
-        style_closed_box(ax)
+        style_axes(ax, left=False, bottom=True)
 
-    draw_forest(
+    draw_diverging_bars(
         axA,
         groups=[("Hard-O", "Hard-O\n(1,796)"), ("Zn/Co/Cu", "Zn/Co/Cu\n(405)")],
-        xlim=(-16.2, 18.8),
+        xlim=(-14.8, 17.5),
         xticks=[-10, -5, 0, 5, 10, 15],
         panel_title="a  Metal dependence",
     )
-    draw_forest(
+    draw_diverging_bars(
         axB,
         groups=[
             ("Hard-O larger AF span",           "AF wider\n(994)"),
             ("Hard-O equal or smaller AF span", "AF narrower\n(770)"),
         ],
-        xlim=(-29.8, 29.8),
+        xlim=(-27.5, 25.5),
         xticks=[-20, -10, 0, 10, 20],
         panel_title="b  Donor span within Hard-O",
     )
 
-    # --- Panel c: Fixed-backbone side-chain repacking dumbbell ---
+    # --- Panel c: Nature Nested Proportion Bars (NO ugly bordered balls!) ---
     rows_c = [
         ("zinc",       "ALL",   "AllMetal3D", "AM3D · Zn"),
         ("zinc",       "ALL",   "BiteNet-I",  "BiteNet-I · Zn"),
@@ -324,12 +328,11 @@ def make_fig4():
     ]
     ys = np.array([0.0, 1.0, 2.0, 3.0, 4.35, 5.35])
 
-    axC.set_xlim(0, 42.5)
+    axC.set_xlim(0, 41.5)
     axC.set_ylim(-0.62, 5.95)
     axC.invert_yaxis()
-    axC.axhspan(3.68, 5.95, facecolor=C_BAND, edgecolor="none", zorder=0)
-    axC.axhline(3.68, color="#94A3B8", linestyle="--", linewidth=0.80, zorder=1)
-    axC.grid(axis="x", linestyle="-", linewidth=0.45, color=C_GRID, alpha=0.55, zorder=1)
+    axC.axhline(3.68, color="#B8C2CC", linestyle="--", linewidth=0.65, zorder=1)
+    axC.grid(axis="x", linestyle="-", linewidth=0.40, color=GRID, zorder=1)
 
     for idx, (pan, sub, mod, lbl) in enumerate(rows_c):
         r = faspr[(pan, sub, mod)]
@@ -339,46 +342,48 @@ def make_fig4():
         ratio = float(r["sidechain_share_of_apo_gap_pct"])
         is_zn = idx < 4
 
-        axC.plot([v_rep, v_apo], [y, y], color="#64748B", linewidth=1.75, zorder=3)
-        axC.scatter([v_rep], [y], s=32, color=C_TEAL, edgecolor="white", linewidth=0.55, zorder=5)
-        axC.scatter([v_apo], [y], s=32, facecolor="white", edgecolor=C_ORANGE, linewidth=1.35, zorder=4)
-        badge_col = C_TEAL if is_zn else C_SLATE
-        axC.text(41.0, y, f"{ratio:.0f}%", va="center", ha="right", fontsize=7.5,
-                 fontweight="bold", color=badge_col, zorder=5)
+        # Outer bar = full experimental Apo recall loss (warm peach)
+        axC.barh(y, v_apo, height=0.58, color=N_PEACH, edgecolor=INK, linewidth=0.45, zorder=2)
+        # Inner nested bar = fixed-backbone repacked share (deep Nature blue for Zn, soft sky blue for Hard-O)
+        inner_col = N_BLUE if is_zn else N_SKY
+        axC.barh(y, v_rep, height=0.58, color=inner_col, edgecolor=INK, linewidth=0.45, zorder=3)
+
+        axC.text(40.8, y, f"{ratio:.0f}%", va="center", ha="right", fontsize=7.4,
+                 fontweight="bold" if is_zn else "normal",
+                 color=N_BLUE if is_zn else MUTED, zorder=5)
 
     axC.set_yticks(ys)
-    axC.set_yticklabels([r[3] for r in rows_c], fontsize=7.3)
+    axC.set_yticklabels([r[3] for r in rows_c], fontsize=7.5)
     axC.set_xticks([0, 10, 20, 30])
     axC.set_xlabel("Recall loss from holo (pp)", labelpad=4)
-    axC.set_title("c  Fixed-backbone repacking", loc="left", fontsize=8.8, fontweight="bold", pad=20)
-    axC.text(41.0, -0.82, "Ratio", ha="right", va="bottom", fontsize=7.0, fontweight="bold",
-             color=C_SLATE, clip_on=False)
+    axC.set_title("c  Fixed-backbone repacking", loc="left", fontsize=9.0, fontweight="bold", pad=20)
+    axC.text(40.8, -0.82, "Share", ha="right", va="bottom", fontsize=7.0, color=MUTED, clip_on=False)
     axC.legend(
         handles=[
-            Line2D([0], [0], color="none", marker="o", mfc=C_TEAL, mec=C_TEAL, markersize=5.0, label="Repacked"),
-            Line2D([0], [0], color="none", marker="o", mfc="white", mec=C_ORANGE, mew=1.3, markersize=5.0, label="Apo"),
+            Patch(facecolor=N_BLUE,  edgecolor=INK, linewidth=0.45, label="Repacked"),
+            Patch(facecolor=N_PEACH, edgecolor=INK, linewidth=0.45, label="Apo"),
         ],
-        loc="lower left", bbox_to_anchor=(-0.03, 1.012), ncol=2, frameon=False,
-        fontsize=7.0, handlelength=0.9, columnspacing=0.6, handletextpad=0.25
+        loc="lower left", bbox_to_anchor=(-0.04, 1.015), ncol=2, frameon=False,
+        fontsize=7.2, handlelength=1.0, columnspacing=0.70, handletextpad=0.30
     )
-    style_closed_box(axC)
+    style_axes(axC, left=True, bottom=True)
 
     save_fig(fig, "geometry")
 
 
 # =============================================================================
-# FIGURE 5: Failure Pathways & Matched-Budget Global Screening
+# FIGURE 5: Sleek Nature Stacked Bars (5a) + Delicate Minimalist Curves (5b, 5c)
 # =============================================================================
 def make_fig5():
     fail_df = pd.read_csv(ANA_DIR / "failures.csv", keep_default_na=False)
     op_df = pd.read_csv(ANA_DIR / "operating_points.csv", keep_default_na=False)
 
-    fig = plt.figure(figsize=(7.65, 2.70))
-    axA = fig.add_axes([0.095, 0.19, 0.290, 0.57])
-    axB = fig.add_axes([0.465, 0.19, 0.228, 0.57])
-    axC = fig.add_axes([0.758, 0.19, 0.228, 0.57])
+    fig = plt.figure(figsize=(7.05, 2.60))
+    axA = fig.add_axes([0.105, 0.19, 0.295, 0.56])
+    axB = fig.add_axes([0.478, 0.19, 0.224, 0.56])
+    axC = fig.add_axes([0.768, 0.19, 0.224, 0.56])
 
-    # --- Panel a: Fate of holo hits on apo ---
+    # --- Panel a: Sleek frameless Nature stacked bars (thin 0.45pt dark outlines like swatch Panel a) ---
     mods = [
         ("multimetal", "AllMetal3D", "AllMetal3D"),
         ("multimetal", "BiteNet-I",  "BiteNet-I"),
@@ -386,98 +391,98 @@ def make_fig5():
         ("zinc",       "SuperMetal", "SuperMetal"),
         ("zinc",       "MOM2",       "MOM2"),
     ]
-    ys = np.array([0.0, 1.0, 2.0, 3.30, 4.30])
+    ys = np.array([0.0, 1.0, 2.0, 3.25, 4.25])
     segs = [
-        ("retained_pct",     "Retained",  C_TEAL,   "white"),
-        ("rank_fail_pct",    "Rank miss", C_GOLD,   "#111827"),
-        ("zero_cand_pct",    "No output", C_PURPLE, "white"),
-        ("cand_nomatch_pct", "Unmatched", C_ORANGE, "white"),
+        ("retained_pct",     "Retained",  N_BLUE,  "white"),
+        ("rank_fail_pct",    "Rank miss", N_SKY,   INK),
+        ("zero_cand_pct",    "No output", N_PEACH, INK),
+        ("cand_nomatch_pct", "Unmatched", N_RED,   "white"),
     ]
 
-    axA.axhline(2.65, color="#94A3B8", linestyle="--", linewidth=0.80, zorder=1)
+    axA.axhline(2.62, color="#B8C2CC", linestyle="--", linewidth=0.65, zorder=1)
     for idx, (pan, mod, lbl) in enumerate(mods):
         row = fail_df[(fail_df["panel"] == pan) & (fail_df["model_id"] == mod) & (fail_df["target_state"] == "apo")].iloc[0]
         left = 0.0
         for col_k, s_lbl, color, tcol in segs:
             val = float(row[col_k])
-            axA.barh(ys[idx], val, left=left, height=0.66, color=color, edgecolor="white", linewidth=0.75, zorder=3)
+            if val > 0.05:
+                axA.barh(ys[idx], val, left=left, height=0.56, color=color, edgecolor=INK, linewidth=0.45, zorder=3)
             if val >= 10.0:
                 axA.text(left + val / 2, ys[idx], f"{val:.0f}", ha="center", va="center",
-                         fontsize=7.3, fontweight="bold", color=tcol, zorder=4)
+                         fontsize=7.2, fontweight="normal", color=tcol, zorder=4)
             left += val
 
     axA.set_yticks(ys)
-    axA.set_yticklabels([m[2] for m in mods], fontsize=7.6)
+    axA.set_yticklabels([m[2] for m in mods], fontsize=7.8)
+    axA.tick_params(axis="y", length=0, pad=5)
     axA.invert_yaxis()
     axA.set_xlim(0, 100)
-    axA.set_ylim(4.90, -0.60)
+    axA.set_ylim(4.80, -0.58)
     axA.set_xticks([0, 25, 50, 75, 100])
     axA.set_xlabel("Share of holo hits (%)", labelpad=4)
-    axA.set_title("a  Fate of holo hits on apo", loc="left", fontsize=8.8, fontweight="bold", pad=28)
+    axA.set_title("a  Fate of holo hits on apo", loc="left", fontsize=9.0, fontweight="bold", pad=27)
     axA.legend(
-        handles=[Patch(facecolor=c, edgecolor="none", label=lbl) for _, lbl, c, _ in segs],
-        loc="lower center", bbox_to_anchor=(0.48, 1.012), ncol=2, frameon=False,
-        fontsize=6.9, handlelength=0.95, columnspacing=0.9, handletextpad=0.35, labelspacing=0.18
+        handles=[Patch(facecolor=c, edgecolor=INK, linewidth=0.45, label=lbl) for _, lbl, c, _ in segs],
+        loc="lower center", bbox_to_anchor=(0.48, 1.02), ncol=2, frameon=False,
+        fontsize=7.0, handlelength=0.95, columnspacing=0.90, handletextpad=0.35, labelspacing=0.20
     )
-    style_closed_box(axA)
+    style_axes(axA, left=False, bottom=True)
 
-    # --- Panels b & c: Global screening of expanded pools ---
+    # --- Panels b & c: Refined delicate Nature curves (petite markers, fine lines, quiet annotations) ---
     xs = [1, 2, 3, 5]
     def draw_screening(ax, model, panel, ylim, yticks, panel_title, annotate_gain=False):
-        ax.grid(True, linestyle="-", linewidth=0.45, color=C_GRID, alpha=0.55, zorder=1)
+        ax.grid(True, linestyle="-", linewidth=0.40, color=GRID, zorder=1)
         curves = {}
-        for suffix, col, mk in [("StateBridge", C_TEAL, "o"), ("expanded_native", C_SLATE, "s")]:
+        for suffix, col, mk in [("StateBridge", N_BLUE, "o"), ("expanded_native", N_RED, "s")]:
             for state, ls in [("apo", "-"), ("afdb", "--")]:
                 row = op_df[(op_df["panel"] == panel) & (op_df["state"] == state) & (op_df["method"] == f"{model}_{suffix}")].iloc[0]
                 yv = [float(row[f"Rec_at_{t}cpi"]) for t in xs]
                 curves[(suffix, state)] = yv
                 mfc = col if state == "apo" else "white"
-                ax.plot(xs, yv, color=col, linestyle=ls, marker=mk, markersize=4.8,
-                        markerfacecolor=mfc, markeredgecolor=col, markeredgewidth=1.15,
-                        linewidth=1.55, zorder=4 if suffix == "StateBridge" else 3)
+                ax.plot(xs, yv, color=col, linestyle=ls, marker=mk, markersize=3.7,
+                        markerfacecolor=mfc, markeredgecolor=col, markeredgewidth=0.95,
+                        linewidth=1.25, zorder=4 if suffix == "StateBridge" else 3)
 
         if annotate_gain:
-            # Subtle highlight shading between StateBridge Apo and Native Apo
             ax.fill_between(xs, curves[("expanded_native", "apo")], curves[("StateBridge", "apo")],
-                            color=C_TEAL, alpha=0.09, zorder=2)
+                            color=N_SKY, alpha=0.20, linewidth=0, zorder=2)
             y_lo = curves[("expanded_native", "apo")][2]
             y_hi = curves[("StateBridge", "apo")][2]
-            ax.annotate("", xy=(3.18, y_hi - 0.3), xytext=(3.18, y_lo + 0.3),
-                        arrowprops=dict(arrowstyle="<->", color=C_TEAL, lw=1.0), zorder=5)
-            ax.text(3.32, 0.5 * (y_lo + y_hi), "+13.9 pp", va="center", ha="left",
-                    fontsize=7.2, fontweight="bold", color=C_TEAL,
-                    bbox=dict(boxstyle="square,pad=0.06", facecolor="white", edgecolor="none", alpha=0.82), zorder=5)
+            # Minimalist fine vertical hairline + quiet typography (no bulky PowerPoint arrow!)
+            ax.plot([3.0, 3.0], [y_lo + 1.2, y_hi - 1.2], color=N_BLUE, linewidth=0.75, linestyle=":", zorder=5)
+            ax.text(3.15, 0.5 * (y_lo + y_hi) - 1.0, "+13.9 pp", va="center", ha="left",
+                    fontsize=7.2, color=N_BLUE, zorder=5)
         else:
-            # Annotate global-threshold crossover at 1 cpi cleanly
             y_sb = curves[("StateBridge", "apo")][0]
             y_na = curves[("expanded_native", "apo")][0]
-            ax.annotate("", xy=(1.0, y_na - 2.0), xytext=(1.0, y_sb + 2.0),
-                        arrowprops=dict(arrowstyle="<->", color=C_ORANGE, lw=1.0), zorder=5)
-            ax.text(1.13, 40.2, "−21.4\npp", va="center", ha="left", linespacing=0.95,
-                    fontsize=7.0, fontweight="bold", color=C_ORANGE,
-                    bbox=dict(boxstyle="square,pad=0.05", facecolor="white", edgecolor="none", alpha=0.85), zorder=5)
+            ax.fill_between([1, 2],
+                            [curves[("StateBridge", "apo")][0], curves[("StateBridge", "apo")][1]],
+                            [curves[("expanded_native", "apo")][0], curves[("expanded_native", "apo")][1]],
+                            color=N_PEACH, alpha=0.20, linewidth=0, zorder=2)
+            ax.plot([1.0, 1.0], [y_sb + 2.2, y_na - 2.2], color=N_RED, linewidth=0.75, linestyle=":", zorder=5)
+            ax.text(1.10, 42.2, "−21.4\npp", va="center", ha="left", linespacing=0.92,
+                    fontsize=6.9, color=N_RED, zorder=5)
 
-        ax.set_xlim(0.68, 5.32)
+        ax.set_xlim(0.72, 5.28)
         ax.set_ylim(*ylim)
         ax.set_xticks(xs)
         ax.set_yticks(yticks)
         ax.set_xlabel("Mean candidates per input", labelpad=4)
         ax.set_ylabel("Recall (%)", labelpad=3)
-        ax.set_title(panel_title, loc="left", fontsize=8.8, fontweight="bold", pad=28)
-        style_closed_box(ax)
+        ax.set_title(panel_title, loc="left", fontsize=9.0, fontweight="bold", pad=27)
+        style_axes(ax, left=True, bottom=True)
 
     draw_screening(axB, "AllMetal3D", "multimetal", (11, 49), [15, 25, 35, 45], "b  AllMetal3D · Multi-metal", annotate_gain=True)
     draw_screening(axC, "SuperMetal", "zinc",       (20, 78), [20, 40, 60, 80], "c  SuperMetal · Zinc",        annotate_gain=False)
 
-    # Clean unified legend centered above panels b & c
     leg_handles = [
-        Line2D([0], [0], color=C_TEAL,  marker="o", mfc=C_TEAL,  lw=1.55, markersize=4.8, label="StateBridge"),
-        Line2D([0], [0], color=C_SLATE, marker="s", mfc=C_SLATE, lw=1.55, markersize=4.8, label="Expanded native"),
-        Line2D([0], [0], color="#1F2937", linestyle="-",  marker="o", mfc="#1F2937", lw=1.3, markersize=4.2, label="Apo (solid)"),
-        Line2D([0], [0], color="#1F2937", linestyle="--", marker="o", mfc="white",   lw=1.3, markersize=4.2, label="AF (dashed)"),
+        Line2D([0], [0], color=N_BLUE, marker="o", mfc=N_BLUE, lw=1.25, markersize=3.8, label="StateBridge"),
+        Line2D([0], [0], color=N_RED,  marker="s", mfc=N_RED,  lw=1.25, markersize=3.6, label="Expanded native"),
+        Line2D([0], [0], color=INK, linestyle="-",  marker="o", mfc=INK,     lw=1.15, markersize=3.5, label="Apo (solid)"),
+        Line2D([0], [0], color=INK, linestyle="--", marker="o", mfc="white", lw=1.15, markersize=3.5, label="AF (dashed)"),
     ]
-    fig.legend(handles=leg_handles, loc="upper center", bbox_to_anchor=(0.725, 0.855), ncol=4,
-               frameon=False, fontsize=7.0, handlelength=1.45, columnspacing=1.05, handletextpad=0.35)
+    fig.legend(handles=leg_handles, loc="upper center", bbox_to_anchor=(0.735, 0.855), ncol=4,
+               frameon=False, fontsize=7.0, handlelength=1.40, columnspacing=0.95, handletextpad=0.35)
 
     save_fig(fig, "retrieval")
 
@@ -486,4 +491,4 @@ if __name__ == "__main__":
     make_fig3()
     make_fig4()
     make_fig5()
-    print("ALL_FINAL_FIGURES_OK")
+    print("ALL_V3_NATURE_OK")
